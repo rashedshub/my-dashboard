@@ -212,6 +212,7 @@
         <button class="filter-pill" data-filter="disciplinary">⚖️ Disciplinary</button>
         <button class="filter-pill" data-filter="eq">📊 EQ Survey</button>
         <button class="filter-pill" data-filter="cvt">🎯 Core Value Training</button>
+        <button class="filter-pill" data-filter="fh">🧼 Female Hygiene Training</button>
         <button class="filter-pill" data-filter="ta">👥 Talent Acquisition</button>
       </div>
       <button type="button" class="fs-btn" id="fsBtn" aria-pressed="false" title="Show the dashboard full screen">⛶ Full screen</button>
@@ -512,6 +513,48 @@
         </div>
       </div>
       </div><!-- /section:cvt -->
+
+      <!-- ════════ FEMALE HYGIENE TRAINING ════════ -->
+      <div data-section="fh">
+      <div class="section-title">Female Hygiene Training</div>
+
+      <div class="stat-row" style="margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="sc-label">Annual Plan</div>
+          <div class="sc-value sc-navy" id="fhPlan">—</div>
+          <div class="sc-sub">planned for the year</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Completed</div>
+          <div class="sc-value sc-teal" id="fhComplete">—</div>
+          <div class="sc-sub">completed so far</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Completion</div>
+          <div class="sc-value sc-sage" id="fhPct">—</div>
+          <div class="sc-sub">of annual plan</div>
+          <div style="margin-top:10px;height:5px;background:#EDF0F4;border-radius:99px;overflow:hidden;">
+            <div id="fhPctBar" style="height:100%;width:0%;background:#3A6B4A;border-radius:99px;transition:width 600ms;"></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">This Month</div>
+          <div class="sc-value sc-navy" id="fhThisMonth">—</div>
+          <div class="sc-sub" id="fhThisMonthSub">completed this month</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="chart-card">
+          <div class="chart-head"><div><h2>Plan vs Completed</h2><p>Monthly planned and completed trainings</p></div></div>
+          <div class="chart-wrap"><canvas id="fhChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head"><div><h2>Monthly Completion Rate</h2><p>Completed as a percentage of each month's plan</p></div></div>
+          <div class="chart-wrap"><canvas id="fhRateChart"></canvas></div>
+        </div>
+      </div>
+      </div><!-- /section:fh -->
 
       <!-- ════════ TALENT ACQUISITION ════════ -->
       <div data-section="ta">
