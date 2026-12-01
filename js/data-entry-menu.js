@@ -9,6 +9,7 @@ export const DATA_ENTRY_PAGES = [
   { href: "disciplinary.html", icon: "⚖️", name: "Disciplinary" },
   { href: "eq.html",           icon: "📊", name: "EQ Survey" },
   { href: "cvt.html",          icon: "🎯", name: "Core Value Training" },
+  { href: "fh.html",           icon: "🧼", name: "Female Hygiene Training" },
   { href: "ta.html",           icon: "👥", name: "Talent Acquisition" },
   { href: "mom.html",          icon: "📝", name: "Meeting Minutes" }
 ];

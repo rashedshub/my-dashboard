@@ -354,6 +354,7 @@ async function loadAll() {
     await buildDisc();
     await buildEQ();
     await buildCVT();
+    await buildFH();
     await buildTA();
 
   } catch(e){
@@ -1044,4 +1045,84 @@ async function buildTA() {
       }
     }
   } catch (e) { console.error("buildTA:", e); }
+}
+
+// ── Female Hygiene Training ───────────────────────────────────────────────────
+async function buildFH() {
+  try {
+    const snap = await getDoc(doc(db, "fh_data", String(currentYear)));
+    if (!snap.exists()) {
+      set("fhPlan", "—"); set("fhComplete", "—"); set("fhPct", "—"); set("fhThisMonth", "—");
+      return;
+    }
+    const data = snap.data();
+    setLastUpdated("fh", data.updatedAt);
+
+    const planArr     = MONTHS.map(m => Number(data[m]?.plan) || 0);
+    const completeArr = MONTHS.map(m => Number(data[m]?.complete) || 0);
+    const totPlan     = planArr.reduce((s, v) => s + v, 0);
+    const totComplete = completeArr.reduce((s, v) => s + v, 0);
+    const pct = totPlan > 0 ? Math.round(totComplete / totPlan * 100) : 0;
+    const barColor = pct >= 100 ? "#3A6B4A" : pct >= 70 ? "#BA7517" : "#8B3A2A";
+
+    set("fhPlan",     totPlan.toLocaleString());
+    set("fhComplete", totComplete.toLocaleString());
+    set("fhPct",      totPlan > 0 ? pct + "%" : "—");
+    const barEl = el("fhPctBar");
+    if (barEl) { barEl.style.width = Math.min(pct, 100) + "%"; barEl.style.background = barColor; }
+
+    const mi = new Date().getMonth();
+    set("fhThisMonth",    completeArr[mi].toLocaleString());
+    set("fhThisMonthSub", `of ${planArr[mi].toLocaleString()} planned in ${MONTHS[mi]}`);
+
+    // Chart 1 — plan vs completed, month by month
+    const c1 = el("fhChart");
+    if (c1) {
+      if (charts.fh) charts.fh.destroy();
+      charts.fh = new Chart(c1.getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: MONTHS,
+          datasets: [
+            { label: "Plan",      data: planArr,     backgroundColor: "rgba(30,58,95,.15)",  borderColor: "#1E3A5F", borderWidth: 2, borderRadius: 5, borderSkipped: false },
+            { label: "Completed", data: completeArr, backgroundColor: "rgba(27,107,107,.2)", borderColor: "#1B6B6B", borderWidth: 2, borderRadius: 5, borderSkipped: false }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true, position: "top", labels: { usePointStyle: true, pointStyle: "circle", padding: 16, font: { size: 11 } } },
+            tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.raw}` } }
+          },
+          scales: { x: xCfg(), y: yCfg({ suggestedMax: Math.max(...planArr, ...completeArr) * 1.3 || 10 }) }
+        }
+      });
+    }
+
+    // Chart 2 — completion rate per month (months with no plan are left blank), with a 100% line
+    const rate = MONTHS.map((m, i) => planArr[i] > 0 ? Number((completeArr[i] / planArr[i] * 100).toFixed(1)) : null);
+    const c2 = el("fhRateChart");
+    if (c2) {
+      if (charts.fhRate) charts.fhRate.destroy();
+      const top = Math.max(100, ...rate.filter(v => v !== null));
+      charts.fhRate = new Chart(c2.getContext("2d"), {
+        type: "line",
+        data: {
+          labels: MONTHS,
+          datasets: [
+            { label: "Completion %", data: rate, borderColor: "#3A6B4A", backgroundColor: "rgba(58,107,74,.12)", borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: "#3A6B4A", tension: 0.3, fill: true, spanGaps: false },
+            { label: "Plan (100%)", data: MONTHS.map(() => 100), borderColor: "#94A3B8", borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0, fill: false }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true, position: "top", labels: { usePointStyle: true, pointStyle: "circle", padding: 16, font: { size: 11 } } },
+            tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.raw}${c.dataset.label === "Completion %" ? "%" : ""}` } }
+          },
+          scales: { x: xCfg(), y: yCfg({ suggestedMax: top * 1.1, ticks: { font: { size: 11 }, callback: v => v + "%" } }) }
+        }
+      });
+    }
+  } catch (e) { console.error("buildFH:", e); }
 }
